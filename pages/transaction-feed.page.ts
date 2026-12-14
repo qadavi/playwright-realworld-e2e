@@ -15,6 +15,11 @@ export class TransactionFeedPage {
     this.logo = page.getByTestId('app-name-logo');
   }
 
+  /** A feed item identified by its (unique) note. */
+  transactionByNote(note: string): Locator {
+    return this.list.getByRole('listitem').filter({ hasText: note });
+  }
+
   async goto() {
     await this.page.goto('/');
   }
