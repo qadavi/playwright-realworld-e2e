@@ -4,6 +4,9 @@
   "description": "E2E test automation for the Cypress Real World App using Playwright + TypeScript",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "test": "playwright test",
     "test:e2e": "playwright test --project=e2e",
@@ -12,13 +15,19 @@
     "test:debug": "playwright test --debug",
     "report": "playwright show-report",
     "codegen": "playwright codegen http://localhost:3000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "@faker-js/faker": "^9.0.0",
+    "@eslint/js": "^9.0.0",
+    "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
     "dotenv": "^16.4.5",
-    "typescript": "^5.6.0"
+    "eslint": "^9.0.0",
+    "eslint-plugin-playwright": "^2.0.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0"
   }
 }

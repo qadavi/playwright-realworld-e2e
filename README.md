@@ -12,6 +12,9 @@ E2E test automation for the [Cypress Real World App](https://github.com/cypress-
 - Setup through the API (database reset, user creation) instead of repeating UI steps; the action under test always stays visible inside the test
 - Unique test data per run with `@faker-js/faker`
 - No fixed waits: Playwright auto-waiting and web-first assertions only
+- One worker on purpose: the app keeps its data in a shared JSON file, so tests run serially and the ones that change data reset the database before each test
+- Third-party requests (avatars) are blocked in the browser, so the tests only depend on what we control
+- ESLint with `no-floating-promises` and the Playwright plugin, plus `tsc --noEmit`, to catch missing `await` early
 - Native Playwright HTML report with traces kept on failure
 - AI-assisted workflow with the **Playwright Test Agents** (planner, generator, healer), guided by the project conventions in `CLAUDE.md`
 
@@ -41,7 +44,7 @@ CLAUDE.md              Project conventions used by the agents
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 20.19+ (or 22.13+, or 24+), required by the current faker version
 - The Cypress Real World App running locally (frontend on `http://localhost:3000`, API on `http://localhost:3001`), started with `yarn dev` or `yarn start`
 
 ## Setup
@@ -60,6 +63,8 @@ npm run test:e2e     # e2e project only
 npm run test:headed  # visible browser
 npm run test:uimode  # Playwright UI Mode
 npm run report       # open the last HTML report
+npm run lint         # ESLint
+npm run typecheck    # TypeScript check
 ```
 
 ## Configuration

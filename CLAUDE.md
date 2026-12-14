@@ -26,7 +26,7 @@ specs/                 test plans in Markdown (one per area), written by the pla
 - Visitor scenarios (sign up, sign in errors, access without session) use
   `test.use({ storageState: NO_SESSION })` from `utils/env.ts`.
 - A long sequential journey is ONE test with `test.step`, not many dependent tests.
-- Suites that change shared data (payments, requests) call `resetDatabase(request)` in `test.beforeAll`.
+- Suites that change shared data (payments, requests) call `resetDatabase(request)` in `test.beforeEach`, so every test starts from the same data and no test depends on the order of the others.
 
 **Locators**
 - Locators live only in Page Objects and components. Specs never contain raw locators.
@@ -41,6 +41,9 @@ specs/                 test plans in Markdown (one per area), written by the pla
 - No fixed waits (`waitForTimeout`). Use auto-waiting and web-first assertions (`await expect(locator)...`).
   Use `waitForResponse` only when there is no visible UI signal.
 - Never loosen or remove an assertion just to make a test pass. If an expectation looks wrong, stop and report it.
+- Input validation rules and boundaries belong to the API repository, not to UI tests here. Document application defects in
+  `docs/exploratory-notes.md`; do not hide them.
+- Third-party requests (for example avatars) are blocked by the shared `context` fixture. Only test what we control.
 
 **Data**
 - Never hardcode seed data. Use the fixtures `users`, `currentUser`, `contact`, `registeredUser`.
@@ -52,11 +55,12 @@ specs/                 test plans in Markdown (one per area), written by the pla
 - Everything in English: files, `describe` and test titles.
 - Spec files: kebab-case, `*.spec.ts`. Test titles describe behavior ("signs up, completes onboarding and signs out").
 - Name records and data by what they are ("payment with a note", "user without a bank account"), not by codes like F1 or Q1.
-- Tag tests with the plan area, for example `{ tag: '@transactions' }`, so each test traces back to `specs/<area>.md`.
+- Tag tests with the plan area and add an annotation that points to the scenario, so each test traces back to `specs/<area>.md`:
+  `{ tag: '@transactions', annotation: { type: 'plan', description: 'specs/transactions.md 1.1' } }`.
 
 ## Environment facts
 
-- Database is a shared JSON file: tests run serially (`workers: 1`).
+- Database is a shared JSON file: tests run serially (`workers: 1`). The shared login is only recommended by Playwright for tests that do not change server state, so tests that change the user's data reset the database first.
 - `POST /testData/seed` resets the database. The app has no endpoint to delete users.
 - Credentials come only from `.env` (`TEST_USERNAME`, `TEST_PASSWORD`, copied from `.env.example`). There are no credentials in the code; never add defaults or hardcode them.
 - Desktop viewport only for now.
@@ -68,6 +72,7 @@ specs/                 test plans in Markdown (one per area), written by the pla
 - Generator: follow the rules above. Prefer reusing existing Page Objects and fixtures over new raw code.
 - Healer: fix locators and timing. Do not change what a test verifies. Report real application bugs instead of hiding them.
 - Do not edit `playwright.config.ts`, install dependencies or run git commands without asking.
+- Before finishing, run `npm run typecheck` and `npm run lint` and fix what they report.
 
 ## Commands
 
@@ -76,5 +81,6 @@ npm test            # setup + e2e
 npm run test:e2e    # e2e project only
 npm run test:uimode # Playwright UI Mode
 npm run typecheck   # tsc --noEmit
+npm run lint        # ESLint (no-floating-promises, Playwright rules)
 npm run report      # open the last HTML report
 ```

@@ -30,6 +30,17 @@ type DataFixtures = {
 };
 
 export const test = base.extend<PageFixtures & DataFixtures>({
+  // Only test what we control: block third-party requests.
+  // The app loads user avatars from external hosts, which only makes tests slower and less stable.
+  context: async ({ context }, use) => {
+    const ownHosts = new Set([new URL(env.baseUrl).hostname, new URL(env.apiUrl).hostname]);
+    await context.route(
+      (url) => url.protocol.startsWith('http') && !ownHosts.has(url.hostname),
+      (route) => route.abort(),
+    );
+    await use(context);
+  },
+
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
   signUpPage: async ({ page }, use) => use(new SignUpPage(page)),
   newTransactionPage: async ({ page }, use) => use(new NewTransactionPage(page)),
