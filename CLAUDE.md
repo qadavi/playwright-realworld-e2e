@@ -7,12 +7,11 @@ API tests are NOT part of this repo. Everything here is UI / end-to-end.
 ## Architecture
 
 ```
-fixtures/index.ts      custom `test` with page objects + data fixtures (always import from here)
+fixtures.ts            custom `test` with page objects + data fixtures (always import from here)
 pages/                 one Page Object per page
-pages/components/      reusable parts (side nav, onboarding dialog, bank account form)
-tests/setup/           database reset + login once (saves the session to playwright/.auth)
+tests/auth.setup.ts    database reset + login once (saves the session to playwright/.auth)
 tests/e2e/             E2E suites, one spec file per user journey (seed.spec.ts is for the agents)
-utils/                 env config, API setup helpers, data generator, currency parser
+utils/                 env config, API setup helpers, data generator
 specs/                 test plans in Markdown (one per area), written by the planner
 ```
 
@@ -33,7 +32,7 @@ specs/                 test plans in Markdown (one per area), written by the pla
 - Priority: `getByRole` > `getByLabel` > `getByPlaceholder` > `getByText` > `getByTestId`.
   The app uses the `data-test` attribute (already configured as the test id attribute).
 - No CSS or XPath selectors.
-- A new page means a new class in `pages/` plus a fixture in `fixtures/index.ts`.
+- A new page means a new class in `pages/` plus a fixture in `fixtures.ts`.
 
 **Actions and assertions**
 - Page Objects expose locators and helpers that fill forms. Assertions stay in the spec.
@@ -42,7 +41,7 @@ specs/                 test plans in Markdown (one per area), written by the pla
   Use `waitForResponse` only when there is no visible UI signal.
 - Never loosen or remove an assertion just to make a test pass. If an expectation looks wrong, stop and report it.
 - Input validation rules and boundaries belong to the API repository, not to UI tests here. Document application defects in
-  `docs/exploratory-notes.md`; do not hide them.
+  `specs/exploratory-notes.md`; do not hide them.
 - Third-party requests (for example avatars) are blocked by the shared `context` fixture. Only test what we control.
 
 **Data**
@@ -78,7 +77,6 @@ specs/                 test plans in Markdown (one per area), written by the pla
 
 ```bash
 npm test            # setup + e2e
-npm run test:e2e    # e2e project only
 npm run test:uimode # Playwright UI Mode
 npm run typecheck   # tsc --noEmit
 npm run lint        # ESLint (no-floating-promises, Playwright rules)

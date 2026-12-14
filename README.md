@@ -31,10 +31,9 @@ The rules the agents follow are written in [`CLAUDE.md`](CLAUDE.md).
 ## Project structure
 
 ```
-fixtures/              Custom test (page objects + data fixtures)
+fixtures.ts            Custom test (page objects + data fixtures)
 pages/                 Page Objects, one per page
-pages/components/      Reusable parts (side navigation, onboarding dialog, bank account form)
-tests/setup/           Database reset + authentication (saves the session)
+tests/auth.setup.ts    Database reset + authentication (saves the session)
 tests/e2e/             E2E suites, split by user journey (seed.spec.ts is the seed for the agents)
 specs/                 Test plans in Markdown, one per area
 utils/                 Config, API setup helpers, data generator
@@ -59,7 +58,6 @@ cp .env.example .env    # Windows PowerShell: copy .env.example .env
 
 ```bash
 npm test             # setup + e2e
-npm run test:e2e     # e2e project only
 npm run test:headed  # visible browser
 npm run test:uimode  # Playwright UI Mode
 npm run report       # open the last HTML report

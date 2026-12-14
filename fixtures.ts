@@ -1,13 +1,13 @@
 import { test as base, expect } from '@playwright/test';
-import { LoginPage } from '../pages/login.page';
-import { SignUpPage } from '../pages/signup.page';
-import { NewTransactionPage } from '../pages/new-transaction.page';
-import { TransactionFeedPage } from '../pages/transaction-feed.page';
-import { OnboardingDialog } from '../pages/components/onboarding-dialog.component';
-import { SideNav } from '../pages/components/side-nav.component';
-import { createUser, getUsers, NewUser, SeedUser } from '../utils/api';
-import { buildUser } from '../utils/data-generator';
-import { env } from '../utils/env';
+import { LoginPage } from './pages/login.page';
+import { SignUpPage } from './pages/signup.page';
+import { NewTransactionPage } from './pages/new-transaction.page';
+import { TransactionFeedPage } from './pages/transaction-feed.page';
+import { OnboardingDialog } from './pages/onboarding-dialog.component';
+import { SideNav } from './pages/side-nav.component';
+import { createUser, getUsers, NewUser, SeedUser } from './utils/api';
+import { buildUser } from './utils/data-generator';
+import { env } from './utils/env';
 
 type PageFixtures = {
   loginPage: LoginPage;

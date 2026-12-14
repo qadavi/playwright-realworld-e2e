@@ -6,7 +6,7 @@ This plan covers the "money transactions" area of the Cypress Real World App: cr
 
 The New Transaction flow is a 3-step stepper: (1) Select Contact: search and pick a user from a list, (2) Payment: enter an amount and a note, then choose "Request" or "Pay", (3) Complete: a success heading ("Paid $X.XX for <note>" or "Requested $X.XX for <note>") with links to return to the feed or create another transaction.
 
-Exploration findings that shaped this plan (details in `docs/exploratory-notes.md`):
+Exploration findings that shaped this plan (details in `specs/exploratory-notes.md`):
 - The Amount field auto-formats input with a "$" prefix, keeps decimals, and accepts `0` and a leading `-`. There is no minimum value in the form or in the API. This is a **known gap** (missing validation). It is covered at API level in the API repository (cheaper than the UI), so there are no UI tests for zero or negative amounts here.
 - Pay and Request stay disabled until both Amount and Note are filled in. No inline error text was observed.
 - Paying more than the balance is **intended behavior**: the app creates a bank transfer withdrawal from the user's bank account to cover the difference and sets the balance to $0.00.
@@ -20,7 +20,7 @@ Exploration findings that shaped this plan (details in `docs/exploratory-notes.m
 - Use the `contact` and `currentUser` fixtures instead of picking "the first contact" from the list.
 - Tag every test with `@transactions`.
 - Every test carries the tag `@transactions` and an annotation that points back to its scenario, for example `annotation: { type: 'plan', description: 'specs/transactions.md 1.1' }`, so the report shows which plan item it covers.
-- Input validation rules and boundaries belong to the API repository. Do not add UI tests for them here; document the finding in `docs/exploratory-notes.md`.
+- Input validation rules and boundaries belong to the API repository. Do not add UI tests for them here; document the finding in `specs/exploratory-notes.md`.
 - Tests in `new-transaction.spec.ts` change the user's data, so the suite resets the database in `beforeEach`. Each test reads its own balance before and after (relative checks) and never depends on another test.
 
 ## Test Scenarios
@@ -97,7 +97,7 @@ Exploration findings that shaped this plan (details in `docs/exploratory-notes.m
   2. Type a search term that matches nobody (a random unique string).
     - expect: The contact list is empty. No "no results" message exists in the app, so do not assert one.
   3. Clear the search box using the keyboard (select all, then delete), not a script.
-    - expect: The full contact list is shown again. If it is not restored, report it in `docs/exploratory-notes.md` instead of weakening the assertion.
+    - expect: The full contact list is shown again. If it is not restored, report it in `specs/exploratory-notes.md` instead of weakening the assertion.
 
 #### 1.5. paying more than the balance is covered by a bank withdrawal
 
@@ -139,7 +139,7 @@ Exploration findings that shaped this plan (details in `docs/exploratory-notes.m
   4. Read the account balance again.
     - expect: The balance decreased by exactly the amount in cents.
   5. Return to the feed and open the 'Mine' tab.
-    - expect: The payment is listed with the amount formatted with 2 decimals and the minus sign. If the formatting differs (as it did for zero), record it in `docs/exploratory-notes.md` instead of weakening the assertion.
+    - expect: The payment is listed with the amount formatted with 2 decimals and the minus sign. If the formatting differs (as it did for zero), record it in `specs/exploratory-notes.md` instead of weakening the assertion.
 
 ### 2. Transaction feed tabs
 
@@ -183,7 +183,7 @@ Exploration findings that shaped this plan (details in `docs/exploratory-notes.m
 
 Changes made to the planner's first draft after reading the application source and comparing it with testing best practices:
 - The scenario about paying more than the balance expected a rejected payment. The app intentionally covers the difference with a bank withdrawal, so it asserts the real behavior (1.5).
-- Zero and negative amounts are not covered by UI tests. The missing validation is in the API, so it is covered there (cheaper level of the test pyramid) and documented in `docs/exploratory-notes.md`.
+- Zero and negative amounts are not covered by UI tests. The missing validation is in the API, so it is covered there (cheaper level of the test pyramid) and documented in `specs/exploratory-notes.md`.
 - A scenario with decimal amounts and the smallest amount of one cent was added (1.6), using boundary value analysis.
 - Scenarios were grouped into two suites instead of one file each, to follow the project conventions (one login per suite, lean scenarios).
 - "First contact in the list" was replaced by the `contact` fixture, to keep the tests deterministic.

@@ -4,8 +4,9 @@ import { uniqueText } from '../../utils/data-generator';
 
 test.describe('New transaction', () => {
   // The suite changes balances and the feed, so every test starts from the seed data
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ request, transactionFeed }) => {
     await resetDatabase(request);
+    await transactionFeed.goto();
   });
 
   test(
@@ -16,7 +17,6 @@ test.describe('New transaction', () => {
       let balanceBeforeCents = 0;
 
       await test.step('Open the New Transaction page and note the balance', async () => {
-        await transactionFeed.goto();
         balanceBeforeCents = await sideNav.balanceInCents();
         await newTransactionPage.open();
         await expect(newTransactionPage.selectContactStep).toBeVisible();
@@ -63,7 +63,6 @@ test.describe('New transaction', () => {
       let balanceBeforeCents = 0;
 
       await test.step('Open the New Transaction page and note the balance', async () => {
-        await transactionFeed.goto();
         balanceBeforeCents = await sideNav.balanceInCents();
         await newTransactionPage.open();
         await expect(newTransactionPage.selectContactStep).toBeVisible();
@@ -100,11 +99,10 @@ test.describe('New transaction', () => {
   test(
     'keeps Pay and Request disabled until both amount and note are filled in',
     { tag: '@transactions', annotation: { type: 'plan', description: 'specs/transactions.md 1.3' } },
-    async ({ newTransactionPage, transactionFeed, contact }) => {
+    async ({ newTransactionPage, contact }) => {
       const note = uniqueText('required fields');
 
       await test.step('Select a contact: both buttons start disabled', async () => {
-        await transactionFeed.goto();
         await newTransactionPage.open();
         await newTransactionPage.selectUser(contact);
         await expect(newTransactionPage.requestButton).toBeDisabled();
